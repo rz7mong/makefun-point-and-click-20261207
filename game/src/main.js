@@ -138,21 +138,31 @@ function drawDialogBar(ctx, s) {
 
 function drawWinOverlay(ctx, s) {
   const a = Math.min(1, s.winT / 1.2);
-  ctx.fillStyle = 'rgba(8,6,4,' + (0.45 * a) + ')';
+  /* Lighter full-scene dim so the lit lens + beam read through (was 0.45). */
+  ctx.fillStyle = 'rgba(8,6,4,' + (0.32 * a) + ')';
   ctx.fillRect(0, 0, 1280, 560);
-  /* Dark translucent panel behind the end title so it pops. */
-  ctx.fillStyle = 'rgba(8,6,4,' + (0.55 * a) + ')';
-  ctx.fillRect(240, 180, 800, 150);
+  /* Narrow title panel (was 800x150 at 240,180): the lit Fresnel lens is
+     centred at (660,228) r=128 (glass y 100-356), so a 560x90 panel at
+     (380,195) leaves the glowing top + bottom arcs of the lens visible
+     above and below it, and the beam sweeping out the window stays clear
+     of the panel. Subtitle moved out of the panel onto the veil. */
+  ctx.fillStyle = 'rgba(8,6,4,' + (0.50 * a) + ')';
+  ctx.fillRect(380, 195, 560, 90);
   ctx.strokeStyle = 'rgba(200,162,74,' + (0.8 * a) + ')';
   ctx.lineWidth = 2;
-  ctx.strokeRect(240, 180, 800, 150);
+  ctx.strokeRect(380, 195, 560, 90);
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255,230,150,' + a + ')';
   ctx.font = 'bold 64px Georgia, serif';
-  ctx.fillText('The light is back.', 640, 250);
+  ctx.fillText('The light is back.', 640, 260);
+  /* Subtitle on the veil below the panel, with a soft shadow so it stays
+     legible over the lens glow without a panel blocking the lens. */
+  ctx.shadowColor = 'rgba(0,0,0,' + (0.8 * a) + ')';
+  ctx.shadowBlur = 6;
   ctx.fillStyle = 'rgba(242,234,210,' + a + ')';
-  ctx.font = 'italic 24px Georgia, serif';
-  ctx.fillText('The lighthouse beam sweeps the sea — the ships are coming home safe.', 640, 300);
+  ctx.font = 'italic 22px Georgia, serif';
+  ctx.fillText('The lighthouse beam sweeps the sea — the ships are coming home safe.', 640, 322);
+  ctx.shadowBlur = 0;
   /* Framed Play again button. */
   ctx.fillStyle = 'rgba(20,14,6,' + (0.92 * a) + ')';
   ctx.fillRect(520, 512, 240, 52);
