@@ -6,30 +6,43 @@ function drawTomas(ctx, s, t) {
   const x = 300, y = 486;
   ctx.save();
   ctx.translate(x, y);
-  /* Chair. */
+  /* Chair: tall back, armrests, four legs — clearly a chair. */
+  ctx.fillStyle = '#3d2c15';
+  ctx.fillRect(-42, -118, 12, 118);
+  ctx.fillRect(30, -118, 12, 118);
+  ctx.fillRect(-42, -118, 84, 16);
   ctx.fillStyle = '#4a3419';
-  ctx.fillRect(-34, -52, 10, 52);
-  ctx.fillRect(24, -52, 10, 52);
-  ctx.fillRect(-38, -58, 76, 10);
+  ctx.fillRect(-38, -58, 10, 58);
+  ctx.fillRect(28, -58, 10, 58);
+  ctx.fillRect(-42, -64, 84, 10);
   ctx.fillStyle = '#5d4426';
-  ctx.fillRect(-40, -96, 10, 40);
-  ctx.fillRect(30, -96, 10, 40);
-  ctx.fillRect(-44, -104, 88, 12);
-  /* Blanket over his lap. */
-  ctx.fillStyle = '#7a4a3a';
+  ctx.fillRect(-48, -74, 12, 12);
+  ctx.fillRect(36, -74, 12, 12);
+  /* Blanket over his lap: warm red, folded, fringed at the hem. */
+  ctx.fillStyle = '#8a4a34';
   ctx.beginPath();
-  ctx.moveTo(-30, -52);
-  ctx.quadraticCurveTo(0, -66, 30, -52);
-  ctx.lineTo(26, -6);
-  ctx.lineTo(-26, -6);
+  ctx.moveTo(-32, -56);
+  ctx.quadraticCurveTo(0, -70, 32, -56);
+  ctx.lineTo(28, -4);
+  ctx.lineTo(-28, -4);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = '#c8a24a';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(-28, -30);
-  ctx.lineTo(28, -30);
+  ctx.moveTo(-30, -34);
+  ctx.lineTo(30, -34);
+  ctx.moveTo(-29, -18);
+  ctx.lineTo(29, -18);
   ctx.stroke();
+  ctx.strokeStyle = '#d9a08a';
+  ctx.lineWidth = 2;
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 8, -4);
+    ctx.lineTo(i * 8, 3);
+    ctx.stroke();
+  }
   /* Body: heavy coat. */
   ctx.fillStyle = '#5a4632';
   ctx.beginPath();
@@ -40,7 +53,7 @@ function drawTomas(ctx, s, t) {
   ctx.quadraticCurveTo(0, -112, -20, -104);
   ctx.closePath();
   ctx.fill();
-  /* Head and white beard. */
+  /* Head, white beard, and a flat cap. */
   ctx.fillStyle = '#e8c39a';
   ctx.beginPath();
   ctx.arc(0, -116, 13, 0, Math.PI * 2);
@@ -48,8 +61,8 @@ function drawTomas(ctx, s, t) {
   ctx.fillStyle = '#e8e8e8';
   ctx.beginPath();
   ctx.moveTo(-13, -118);
-  ctx.quadraticCurveTo(-14, -96, 0, -92);
-  ctx.quadraticCurveTo(14, -96, 13, -118);
+  ctx.quadraticCurveTo(-14, -94, 0, -90);
+  ctx.quadraticCurveTo(14, -94, 13, -118);
   ctx.quadraticCurveTo(8, -108, 0, -108);
   ctx.quadraticCurveTo(-8, -108, -13, -118);
   ctx.closePath();
@@ -66,6 +79,15 @@ function drawTomas(ctx, s, t) {
   ctx.arc(-5, -117, 1.5, 0, Math.PI * 2);
   ctx.arc(5, -117, 1.5, 0, Math.PI * 2);
   ctx.fill();
+  /* Flat cap: dark crown with a small brim. */
+  ctx.fillStyle = '#2e2412';
+  ctx.beginPath();
+  ctx.ellipse(0, -128, 16, 6, 0, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(-16, -130, 32, 4);
+  ctx.beginPath();
+  ctx.ellipse(6, -127, 10, 3, 0, 0, Math.PI);
+  ctx.fill();
   /* A walking cane leaning on the chair. */
   ctx.strokeStyle = '#8a6f3c';
   ctx.lineWidth = 4;
@@ -74,32 +96,24 @@ function drawTomas(ctx, s, t) {
   ctx.lineTo(52, 0);
   ctx.stroke();
   ctx.restore();
-  /* Name tag. */
-  ctx.fillStyle = 'rgba(10,8,6,0.6)';
-  ctx.fillRect(x - 26, y - 152, 52, 16);
-  ctx.fillStyle = '#f2d98a';
-  ctx.font = 'bold 11px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('TOMAS', x, y - 140);
-  ctx.textAlign = 'left';
 }
 
 /* The line Tomas says right now, from what the player has already done. */
 function tomasLine(s) {
-  if (s.lit) return 'Cahaya itu... akhirnya kembali.';
-  if (s.lensClean) return 'Lensa bening. Nyalakan dengan pemantik di meja kerja.';
-  if (s.oiled) return 'Mesinnya halus sekarang. Bersihkan lensanya dengan kain.';
-  if (s.wound) return 'Dengar itu? Rodanya berputar lagi. Sekarang minyaknya.';
-  if (s.keyFound) return 'Bagus. Sekarang putar engkolnya dengan kunci itu.';
-  if (s.metTomas) return 'Kuncinya di laci meja, Nak.';
-  return 'Lampunya padam, Nak. Badai sudah di depan mata.';
+  if (s.lit) return 'The light... it is finally back.';
+  if (s.lensClean) return 'The lens is clear. Light it with the lighter on the workbench.';
+  if (s.oiled) return 'The engine runs smooth now. Wipe the lens with the cloth.';
+  if (s.wound) return 'Hear that? The gears are turning again. Now the oil.';
+  if (s.keyFound) return 'Good. Now turn the crank with that key.';
+  if (s.metTomas) return 'The key is in the desk drawer, child.';
+  return 'The lamp is out, child. The storm is right on our heels.';
 }
 
 function tomasHint(s) {
-  if (s.lit) return 'Tomas tersenyum, menatap cahaya yang menyapu laut.';
-  if (!s.keyFound) return 'Tomas menunjuk laci meja kerja dengan dagunya.';
-  if (!s.wound) return 'Tomas menunggu, tangan di atas tongkatnya.';
-  if (!s.oiled) return 'Tomas mengetuk-ngetuk lemari minyak.';
-  if (!s.lensClean) return 'Tomas menunjuk ember kain di dekat pintu.';
-  return 'Tomas menahan napas, menatap lensa.';
+  if (s.lit) return 'Tomas smiles, watching the light sweep the sea.';
+  if (!s.keyFound) return 'Tomas nods toward the workbench drawer.';
+  if (!s.wound) return 'Tomas waits, hand resting on his cane.';
+  if (!s.oiled) return 'Tomas taps the oil cabinet.';
+  if (!s.lensClean) return 'Tomas points at the rag bucket by the door.';
+  return 'Tomas holds his breath, watching the lens.';
 }

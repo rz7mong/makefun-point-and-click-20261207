@@ -2,10 +2,10 @@
    object to pick it up, click a hotspot to use it there. The strip never
    stands empty in a screenshot: the shot states carry two objects. */
 const ITEMS = {
-  key: { name: 'Kunci kuningan', hint: 'kunci engkol' },
-  oil: { name: 'Kaleng minyak', hint: 'minyak mesin' },
-  rag: { name: 'Kain lap', hint: 'lap lensa' },
-  lighter: { name: 'Pemantik', hint: 'api lensa' }
+  key: { name: 'Brass Key', hint: 'crank key' },
+  oil: { name: 'Oil Can', hint: 'engine oil' },
+  rag: { name: 'Cloth', hint: 'lens cloth' },
+  lighter: { name: 'Lighter', hint: 'lens flame' }
 };
 const INV_SLOTS = [
   { x: 180, y: 648, w: 150, h: 64 },
@@ -97,10 +97,10 @@ function drawInventoryStrip(ctx, s, t) {
   ctx.font = 'bold 12px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillText('INVENTORY', 16, 668);
-  ctx.fillStyle = '#8a7a5a';
-  ctx.font = '12px Georgia, serif';
-  ctx.fillText('klik objek,', 16, 686);
-  ctx.fillText('lalu klik hotspot', 16, 704);
+  ctx.fillStyle = '#d8c8a8';
+  ctx.font = '14px Georgia, serif';
+  ctx.fillText('click an object,', 16, 688);
+  ctx.fillText('then click a hotspot', 16, 706);
   for (let i = 0; i < INV_SLOTS.length; i++) {
     const slot = INV_SLOTS[i];
     const id = s.inv[i] || null;
@@ -115,19 +115,19 @@ function drawInventoryStrip(ctx, s, t) {
     if (id !== null) {
       drawItemIcon(ctx, id, slot.x + 30, slot.y + 34, 1.1);
       ctx.fillStyle = selected ? '#ffe9a8' : '#e8d9a8';
-      ctx.font = 'bold 13px Georgia, serif';
+      ctx.font = 'bold 14px Georgia, serif';
       ctx.fillText(ITEMS[id].name, slot.x + 56, slot.y + 30);
-      ctx.fillStyle = '#8a7a5a';
-      ctx.font = 'italic 11px Georgia, serif';
-      ctx.fillText(ITEMS[id].hint, slot.x + 56, slot.y + 48);
+      ctx.fillStyle = '#d8c8a8';
+      ctx.font = 'italic 13px Georgia, serif';
+      ctx.fillText(ITEMS[id].hint, slot.x + 56, slot.y + 49);
     }
   }
   /* Selected-item reminder on the right. */
-  ctx.fillStyle = '#cbb98a';
-  ctx.font = 'italic 14px Georgia, serif';
+  ctx.fillStyle = '#d8c8a8';
+  ctx.font = 'italic 15px Georgia, serif';
   const msg = s.selected
-    ? 'Memegang: ' + ITEMS[s.selected].name + ' — klik hotspot untuk memakai (Esc untuk meletakkan)'
-    : 'Pilih objek di strip, lalu klik hotspot.';
+    ? 'Holding: ' + ITEMS[s.selected].name + ' — click a hotspot to use it (Esc to put it down)'
+    : 'Pick an object in the strip, then click a hotspot.';
   ctx.textAlign = 'right';
   ctx.fillText(msg, 1264, 682);
   ctx.textAlign = 'left';

@@ -27,23 +27,35 @@ function drawRoom(ctx, s, t) {
   wall.addColorStop(1, shade('#33261a', warm));
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, 1280, 560);
-  /* Curved wall courses. */
+  /* Irregular stone courses, never a uniform grid. */
   ctx.strokeStyle = 'rgba(0,0,0,0.28)';
   ctx.lineWidth = 2;
   for (let row = 0; row < 7; row++) {
-    const y = 40 + row * 74;
+    const y = 40 + row * 74 + (s.rain[row] - 0.5) * 10;
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.bezierCurveTo(320, y - 26, 960, y - 26, 1280, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-  for (let i = 0; i < 22; i++) {
-    const x = 30 + i * 58;
+  /* Stone-block joints: short, staggered, one course tall each. */
+  for (let i = 0; i < 26; i++) {
+    const row = i % 7;
+    const y0 = 40 + row * 74;
+    const x = s.rain[i] * 1240 + 20;
+    ctx.strokeStyle = 'rgba(0,0,0,' + (0.12 + s.rain[(i + 9) % 64] * 0.16) + ')';
     ctx.beginPath();
-    ctx.moveTo(x, 20 + (i % 3) * 8);
-    ctx.lineTo(x + 8, 540);
+    ctx.moveTo(x, y0 + 4);
+    ctx.lineTo(x + (s.rain[(i + 20) % 64] - 0.5) * 14, y0 + 66);
     ctx.stroke();
+  }
+  /* Dark stone patches and worn spots, seeded. */
+  for (let i = 0; i < 10; i++) {
+    const px = s.rain[(i * 3) % 64] * 1200 + 40;
+    const py = s.rain[(i * 3 + 1) % 64] * 480 + 30;
+    ctx.fillStyle = 'rgba(0,0,0,' + (0.05 + s.rain[(i * 3 + 2) % 64] * 0.08) + ')';
+    ctx.beginPath();
+    ctx.ellipse(px, py, 34 + s.rain[(i * 5) % 64] * 40, 14 + s.rain[(i * 5 + 1) % 64] * 16, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
   /* Ceiling beam. */
   ctx.fillStyle = '#241a10';
@@ -51,13 +63,15 @@ function drawRoom(ctx, s, t) {
   ctx.fillStyle = 'rgba(255,190,90,0.10)';
   ctx.fillRect(0, 26, 1280, 4);
 
+  /* Floor first: everything standing on it (workbench, drawer, door,
+     bucket, telescope legs, chair) paints over it, never under it. */
+  drawFloor(ctx, s, t);
   drawWindow(ctx, s, t);
   drawStairs(ctx, s);
   drawCabinet(ctx, s);
   drawWorkbench(ctx, s);
   drawDoor(ctx, s);
   drawTelescope(ctx, s);
-  drawFloor(ctx, s, t);
   drawPedestal(ctx, s, t);
   drawLens(ctx, s, t);
   if (s.lit) drawBeam(ctx, s, t);
@@ -219,7 +233,7 @@ function drawCabinet(ctx, s) {
   ctx.fillStyle = 'rgba(240,220,170,0.85)';
   ctx.font = 'bold 15px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('MINYAK', 1104, 392);
+  ctx.fillText('OIL', 1104, 392);
   ctx.textAlign = 'left';
 }
 
@@ -231,19 +245,37 @@ function drawWorkbench(ctx, s) {
   ctx.strokeStyle = '#2c2010';
   ctx.lineWidth = 3;
   ctx.strokeRect(408, 486, 170, 74);
-  /* Drawer front with the brass keyhole. */
-  ctx.fillStyle = '#6b4d2a';
-  ctx.fillRect(424, 500, 112, 44);
-  ctx.strokeStyle = '#2c2010';
-  ctx.strokeRect(424, 500, 112, 44);
-  ctx.fillStyle = '#c8a24a';
-  ctx.beginPath();
-  ctx.arc(480, 522, 6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2c2010';
-  ctx.beginPath();
-  ctx.arc(480, 522, 2.5, 0, Math.PI * 2);
-  ctx.fill();
+  /* Drawer front with the brass keyhole. When open, the drawer slides out
+     and the dark opening shows behind it. */
+  if (s.drawerOpen) {
+    ctx.fillStyle = '#120c06';
+    ctx.fillRect(424, 500, 112, 44);
+    ctx.fillStyle = '#6b4d2a';
+    ctx.fillRect(430, 522, 112, 44);
+    ctx.strokeStyle = '#2c2010';
+    ctx.strokeRect(430, 522, 112, 44);
+    ctx.fillStyle = '#c8a24a';
+    ctx.beginPath();
+    ctx.arc(486, 544, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2c2010';
+    ctx.beginPath();
+    ctx.arc(486, 544, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#6b4d2a';
+    ctx.fillRect(424, 500, 112, 44);
+    ctx.strokeStyle = '#2c2010';
+    ctx.strokeRect(424, 500, 112, 44);
+    ctx.fillStyle = '#c8a24a';
+    ctx.beginPath();
+    ctx.arc(480, 522, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2c2010';
+    ctx.beginPath();
+    ctx.arc(480, 522, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
   /* Tools and the lighter on top. */
   ctx.strokeStyle = '#8a8f96';
   ctx.lineWidth = 4;
@@ -366,6 +398,35 @@ function drawFloor(ctx, s, t) {
     ctx.lineTo(x - 14, 560);
     ctx.stroke();
   }
+  /* Wood grain: short wavy strokes, seeded, never a uniform grid. */
+  ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 18; i++) {
+    const gx = s.rain[(i * 2) % 64] * 1240 + 20;
+    const gy = 478 + s.rain[(i * 2 + 1) % 64] * 72;
+    const gl = 26 + s.rain[(i * 3) % 64] * 44;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.quadraticCurveTo(gx + gl / 2, gy + 3, gx + gl, gy - 1);
+    ctx.stroke();
+  }
+  /* Cool blue moonlight spilling from the arched window onto the floor. */
+  const moon = ctx.createLinearGradient(100, 400, 460, 560);
+  moon.addColorStop(0, 'rgba(120,160,220,0.20)');
+  moon.addColorStop(1, 'rgba(120,160,220,0.02)');
+  ctx.fillStyle = moon;
+  ctx.beginPath();
+  ctx.moveTo(120, 404);
+  ctx.lineTo(380, 404);
+  ctx.lineTo(500, 560);
+  ctx.lineTo(60, 560);
+  ctx.closePath();
+  ctx.fill();
+  const moonPool = ctx.createRadialGradient(280, 530, 4, 280, 530, 190);
+  moonPool.addColorStop(0, 'rgba(140,175,235,0.14)');
+  moonPool.addColorStop(1, 'rgba(140,175,235,0)');
+  ctx.fillStyle = moonPool;
+  ctx.fillRect(80, 470, 400, 90);
   /* Warm pool of lamplight on the floorboards. */
   const pool = ctx.createRadialGradient(660, 520, 10, 660, 520, 260);
   pool.addColorStop(0, s.lit ? 'rgba(255,200,100,0.30)' : 'rgba(255,180,90,0.16)');
@@ -386,11 +447,45 @@ function drawPedestal(ctx, s, t) {
   ctx.fillRect(596, 466, 128, 14);
   ctx.fillStyle = '#8a6f3c';
   ctx.fillRect(600, 352, 120, 10);
-  /* Gears, turning once the crank is wound. */
-  const angle = s.wound ? t * 0.9 : 0.12;
+  /* Gears, turning once the crank is wound. Oiled gears sit visibly further
+     along than merely wound ones. */
+  const angle = s.wound ? t * 0.9 + (s.oiled ? 0.35 : 0) : 0.12;
   drawGear(ctx, 624, 448, 30, angle, '#7d6a3c');
   drawGear(ctx, 692, 452, 22, -angle * 1.4 + 0.4, '#8a7a44');
-  /* Crank handle. */
+  /* Golden sheen and sparkles on the oiled gears. */
+  if (s.oiled) {
+    const sheen = ctx.createRadialGradient(658, 450, 4, 658, 450, 70);
+    sheen.addColorStop(0, 'rgba(255,205,90,0.34)');
+    sheen.addColorStop(1, 'rgba(255,205,90,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(588, 380, 140, 140);
+    ctx.fillStyle = 'rgba(255,225,140,0.95)';
+    const spark = [[606, 428], [684, 424], [700, 470], [622, 474]];
+    for (let i = 0; i < 4; i++) {
+      const sp = spark[i];
+      const k = 4 + (Math.sin(t * 3 + i * 1.7) > 0 ? 2 : 0);
+      ctx.beginPath();
+      ctx.moveTo(sp[0], sp[1] - k);
+      ctx.lineTo(sp[0] + 2, sp[1] - 2);
+      ctx.lineTo(sp[0] + k, sp[1]);
+      ctx.lineTo(sp[0] + 2, sp[1] + 2);
+      ctx.lineTo(sp[0], sp[1] + k);
+      ctx.lineTo(sp[0] - 2, sp[1] + 2);
+      ctx.lineTo(sp[0] - k, sp[1]);
+      ctx.lineTo(sp[0] - 2, sp[1] - 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  /* Crank handle. A pulsing brass glint draws the eye when the key is
+     in hand, or when the shot stages the crank. */
+  if (s.selected === 'key' || (s.cursorOverride && s.cursorOverride.name === 'Clockwork Crank')) {
+    const glint = ctx.createRadialGradient(660, 448, 4, 660, 448, 58);
+    glint.addColorStop(0, 'rgba(255,215,106,' + (0.22 + 0.12 * Math.sin(t * 2.4)) + ')');
+    glint.addColorStop(1, 'rgba(255,215,106,0)');
+    ctx.fillStyle = glint;
+    ctx.fillRect(602, 390, 116, 116);
+  }
   ctx.strokeStyle = '#c8a24a';
   ctx.lineWidth = 6;
   ctx.beginPath();
@@ -403,13 +498,29 @@ function drawPedestal(ctx, s, t) {
   ctx.beginPath();
   ctx.arc(660 + Math.cos(ca) * 34, 448 + Math.sin(ca) * 34, 7, 0, Math.PI * 2);
   ctx.fill();
-  /* Oil drips while the can is being used on the gears. */
+  /* Motion lines around the turning gears. */
+  if (s.wound) {
+    ctx.strokeStyle = 'rgba(255,220,130,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(624, 448, 44, t * 0.9, t * 0.9 + 1.1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(692, 452, 34, -t * 1.2, -t * 1.2 + 1.1);
+    ctx.stroke();
+  }
+  /* Amber oil drops while the can is being used on the gears. */
   if (s.oilDrops > 0) {
-    ctx.fillStyle = '#3a2a10';
     for (let i = 0; i < 5; i++) {
       const dy = ((t * 90 + i * 26) % 60);
+      const dx = 640 + i * 12;
+      ctx.fillStyle = '#f5a623';
       ctx.beginPath();
-      ctx.ellipse(640 + i * 12, 420 + dy, 3, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(dx, 420 + dy, 3.5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,235,170,0.9)';
+      ctx.beginPath();
+      ctx.ellipse(dx - 1, 418 + dy, 1.2, 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -499,13 +610,13 @@ function drawLens(ctx, s, t) {
     ctx.quadraticCurveTo(cx - 20, cy + 40, cx + 30, cy + 18);
     ctx.stroke();
   }
-  /* Lit glow. */
+  /* Lit glow: the lens floods with intense warm light. */
   if (s.lit) {
-    const glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.4);
-    glow.addColorStop(0, 'rgba(255,220,120,0.55)');
+    const glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.6);
+    glow.addColorStop(0, 'rgba(255,220,120,0.7)');
     glow.addColorStop(1, 'rgba(255,220,120,0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8);
+    ctx.fillRect(cx - r * 2.6, cy - r * 2.6, r * 5.2, r * 5.2);
   }
   /* Wick sputter: the lighter fails before the oil is in. */
   if (s.sputter > 0) {
@@ -519,13 +630,16 @@ function drawLens(ctx, s, t) {
 
 function drawBeam(ctx, s, t) {
   const cx = LENS.x, cy = LENS.y;
+  /* The beam sweeps OUT of the arched window across the storm sea: nearly
+     level, slightly upward, so it crosses the window and lights the ship
+     and the waves — never down into the room. */
   const sweep = Math.sin(t * 0.45) * 0.5;
-  const ang = -0.5 + sweep * 0.35;
+  const ang = 0.10 + sweep * 0.22;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(ang);
   const beam = ctx.createLinearGradient(0, 0, -900, 0);
-  beam.addColorStop(0, 'rgba(255,235,160,0.85)');
+  beam.addColorStop(0, 'rgba(255,235,160,0.9)');
   beam.addColorStop(1, 'rgba(255,235,160,0)');
   ctx.fillStyle = beam;
   ctx.beginPath();
@@ -536,11 +650,21 @@ function drawBeam(ctx, s, t) {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-  /* Light spilling onto the sea through the window. */
+  /* The beam seen through the window: a bright wedge over the sea, lighting
+     the ship and the waves. */
   ctx.save();
   archPath(ctx, WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h);
   ctx.clip();
-  ctx.fillStyle = 'rgba(255,230,150,0.20)';
+  ctx.fillStyle = 'rgba(255,230,150,0.34)';
+  ctx.beginPath();
+  ctx.moveTo(WINDOW.x, WINDOW.y + 150);
+  ctx.lineTo(WINDOW.x + WINDOW.w, WINDOW.y + 120);
+  ctx.lineTo(WINDOW.x + WINDOW.w, WINDOW.y + WINDOW.h);
+  ctx.lineTo(WINDOW.x, WINDOW.y + WINDOW.h);
+  ctx.closePath();
+  ctx.fill();
+  /* Light pooling on the sea under the beam. */
+  ctx.fillStyle = 'rgba(255,230,150,0.22)';
   ctx.beginPath();
   ctx.moveTo(WINDOW.x, WINDOW.y + WINDOW.h);
   ctx.lineTo(WINDOW.x + 190, WINDOW.y + 210);
@@ -566,17 +690,17 @@ function drawTitle(ctx, s) {
   /* Mute hint, top right. */
   ctx.fillStyle = 'rgba(10,8,6,0.55)';
   ctx.fillRect(1150, 12, 116, 30);
-  ctx.fillStyle = '#cbb98a';
-  ctx.font = '13px Georgia, serif';
+  ctx.fillStyle = '#d8c8a8';
+  ctx.font = '15px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(s.muted ? 'M: sound off' : 'M: sound on', 1208, 32);
+  ctx.fillText(s.muted ? 'M: sound off' : 'M: sound on', 1208, 33);
   ctx.textAlign = 'left';
 }
 
 function drawVignette(ctx) {
-  const v = ctx.createRadialGradient(640, 300, 260, 640, 300, 760);
+  const v = ctx.createRadialGradient(640, 300, 220, 640, 300, 780);
   v.addColorStop(0, 'rgba(0,0,0,0)');
-  v.addColorStop(1, 'rgba(0,0,0,0.38)');
+  v.addColorStop(1, 'rgba(0,0,0,0.52)');
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, 1280, 560);
 }

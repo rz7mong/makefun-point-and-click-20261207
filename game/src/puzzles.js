@@ -16,12 +16,13 @@ function runHotspotAction(s, id) {
   if (id === 'drawer') {
     if (!s.keyFound) {
       s.keyFound = true;
+      s.drawerOpen = true;
       s.metTomas = true;
       takeItem(s, 'key');
       AudioSys.click();
-      showDialog(s, 'Mira', 'Kunci kuningan. Berat, dingin — pas untuk engkol.');
+      showDialog(s, 'Mira', 'A brass key. Heavy, cold — made for the crank.');
     } else {
-      showDialog(s, 'Mira', 'Laci itu kosong sekarang. Kuncinya sudah di tanganku.');
+      showDialog(s, 'Mira', 'The drawer is empty now. The key is in my hand.');
     }
     return;
   }
@@ -29,9 +30,9 @@ function runHotspotAction(s, id) {
     if (s.inv.indexOf('oil') === -1) {
       takeItem(s, 'oil');
       AudioSys.click();
-      showDialog(s, 'Mira', 'Kaleng minyak — masih setengah penuh. Bau solar dan garam.');
+      showDialog(s, 'Mira', 'An oil can — still half full. Smells of diesel and salt.');
     } else {
-      showDialog(s, 'Mira', 'Lemari minyak. Hanya debu dan kaleng kosong.');
+      showDialog(s, 'Mira', 'The oil cabinet. Only dust and empty cans.');
     }
     return;
   }
@@ -39,9 +40,9 @@ function runHotspotAction(s, id) {
     if (s.inv.indexOf('rag') === -1) {
       takeItem(s, 'rag');
       AudioSys.click();
-      showDialog(s, 'Mira', 'Kain lap, masih lembap. Cukup untuk membersihkan lensa.');
+      showDialog(s, 'Mira', 'A cloth, still damp. Good enough to wipe the lens.');
     } else {
-      showDialog(s, 'Mira', 'Ember kosong. Kainnya sudah di tanganku.');
+      showDialog(s, 'Mira', 'The bucket is empty. The cloth is in my hand.');
     }
     return;
   }
@@ -49,9 +50,9 @@ function runHotspotAction(s, id) {
     if (s.inv.indexOf('lighter') === -1) {
       takeItem(s, 'lighter');
       AudioSys.click();
-      showDialog(s, 'Mira', 'Pemantik Tomas. Masih menyala — sekali gesek saja.');
+      showDialog(s, 'Mira', 'Tomas’s lighter. It still sparks — one flick is all it takes.');
     } else {
-      showDialog(s, 'Mira', 'Meja kerja Tomas: obeng, minyak pelumas, dan kenangan.');
+      showDialog(s, 'Mira', 'Tomas’s workbench: screwdrivers, grease, and memories.');
     }
     return;
   }
@@ -64,9 +65,9 @@ function runHotspotAction(s, id) {
   if (id === 'telescope') {
     AudioSys.click();
     if (item) {
-      showDialog(s, 'Mira', 'Teleskop itu untuk melihat, bukan untuk ' + ITEMS[item].name.toLowerCase() + '.');
+      showDialog(s, 'Mira', 'The telescope is for looking, not for ' + ITEMS[item].name.toLowerCase() + '.');
     } else {
-      showDialog(s, 'Mira', 'Sebuah kapal di tengah badai. Mereka mengandalkan cahaya ini.');
+      showDialog(s, 'Mira', 'A ship out in the storm. They are counting on this light.');
     }
     return;
   }
@@ -74,16 +75,20 @@ function runHotspotAction(s, id) {
     if (item === 'key') {
       if (!s.wound) {
         s.wound = true;
+        /* The key stays in the crank: it leaves the inventory, so the
+           strip proves the step is done. */
+        s.inv = s.inv.filter(function (i) { return i !== 'key'; });
+        if (s.selected === 'key') s.selected = null;
         AudioSys.creak();
-        showDialog(s, 'Tomas', 'Dengar itu? Rodanya berputar lagi. Sekarang minyaknya.');
+        showDialog(s, 'Tomas', 'Hear that? The gears are turning again. Now the oil.');
       } else {
-        showDialog(s, 'Mira', 'Rodanya sudah berputar. Kunci ini tidak dibutuhkan lagi.');
+        showDialog(s, 'Mira', 'The gears are already turning. The key is not needed anymore.');
       }
       return;
     }
     if (item === 'oil') {
       if (!s.wound) {
-        showDialog(s, 'Mira', 'Rodanya diam. Putar dulu dengan kunci kuningan.');
+        showDialog(s, 'Mira', 'The gears are still. Turn them with the brass key first.');
         return;
       }
       if (!s.oiled) {
@@ -91,20 +96,20 @@ function runHotspotAction(s, id) {
         s.oilDrops = 1;
         s.oilTimer = 2.0;
         AudioSys.hiss();
-        showDialog(s, 'Mira', 'Minyaknya mengalir. Mesin berjalan halus sekarang.');
+        showDialog(s, 'Mira', 'The oil is flowing. The engine runs smooth now.');
       } else {
-        showDialog(s, 'Mira', 'Mesinnya sudah licin. Tidak perlu minyak lagi.');
+        showDialog(s, 'Mira', 'The engine is already slick. No more oil needed.');
       }
       return;
     }
     if (item) {
-      showDialog(s, 'Mira', 'Engkol itu butuh kunci atau minyak, bukan ' + ITEMS[item].name.toLowerCase() + '.');
+      showDialog(s, 'Mira', 'The crank needs a key or oil, not ' + ITEMS[item].name.toLowerCase() + '.');
       return;
     }
     AudioSys.click();
     showDialog(s, 'Mira', s.wound
-      ? 'Engkol clockwork. Rodanya berputar pelan, menunggu minyak.'
-      : 'Engkol clockwork. Rodanya diam dan berkarat.');
+      ? 'The clockwork crank. The gears turn slowly, waiting for oil.'
+      : 'The clockwork crank. The gears are still and rusted.');
     return;
   }
   if (id === 'lens') {
@@ -112,25 +117,25 @@ function runHotspotAction(s, id) {
       if (!s.lensClean) {
         s.lensClean = true;
         AudioSys.wipe();
-        showDialog(s, 'Mira', 'Lensa bening — kabutnya hilang. Sekarang tinggal api.');
+        showDialog(s, 'Mira', 'The lens is clear — the fog is gone. Now it just needs fire.');
       } else {
-        showDialog(s, 'Mira', 'Lensanya sudah bening.');
+        showDialog(s, 'Mira', 'The lens is already clear.');
       }
       return;
     }
     if (item === 'lighter') {
       if (s.lit) {
-        showDialog(s, 'Mira', 'Lampunya sudah menyala. Lihat cahayanya menyapu laut.');
+        showDialog(s, 'Mira', 'The lamp is already lit. Watch the light sweep the sea.');
         return;
       }
       if (!s.oiled) {
         s.sputter = 1;
         AudioSys.lighterClick();
-        showDialog(s, 'Mira', 'Terlalu kering — mesinnya butuh minyak dulu.');
+        showDialog(s, 'Mira', 'Too dry — the engine needs oil first.');
         return;
       }
       if (!s.lensClean) {
-        showDialog(s, 'Mira', 'Lensanya masih berkabut — lap dulu dengan kain.');
+        showDialog(s, 'Mira', 'The lens is still fogged — wipe it with the cloth first.');
         return;
       }
       s.lit = true;
@@ -139,17 +144,17 @@ function runHotspotAction(s, id) {
       AudioSys.lighterClick();
       AudioSys.foghorn();
       AudioSys.chime();
-      showDialog(s, 'Tomas', 'Cahaya itu... akhirnya kembali.');
+      showDialog(s, 'Tomas', 'The light... it is finally back.');
       return;
     }
     if (item) {
-      showDialog(s, 'Mira', 'Lensa itu butuh kain lap atau api, bukan ' + ITEMS[item].name.toLowerCase() + '.');
+      showDialog(s, 'Mira', 'The lens needs a cloth or a flame, not ' + ITEMS[item].name.toLowerCase() + '.');
       return;
     }
     AudioSys.click();
     showDialog(s, 'Mira', s.lensClean
-      ? 'Lensa bening, menunggu api.'
-      : 'Lensa Fresnel. Berkabut dan gelap.');
+      ? 'A clear lens, waiting for fire.'
+      : 'The Fresnel lens. Fogged and dark.');
     return;
   }
 }

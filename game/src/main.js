@@ -10,10 +10,11 @@ function freshState(seed) {
     seed: seed,
     rain: randomTable(seed, 64),
     animT: 0,
-    mira: { x: 1215, floorY: 520, targetX: null, face: -1, walkPhase: 0 },
+    mira: { x: 860, floorY: 520, targetX: null, face: -1, walkPhase: 0 },
     inv: [],
     selected: null,
     keyFound: false,
+    drawerOpen: false,
     wound: false,
     oiled: false,
     lensClean: false,
@@ -27,7 +28,7 @@ function freshState(seed) {
     tomasPuff: 0,
     muted: false,
     mouse: { x: -1, y: -1, inside: false },
-    dialog: { speaker: 'Tomas', text: 'Lampunya padam, Nak. Badai sudah di depan mata.' },
+    dialog: { speaker: 'Tomas', text: 'The lamp is out, child. The storm is right on our heels.' },
     pendingAction: null,
     shotMode: false,
     cursorOverride: null,
@@ -49,7 +50,70 @@ function resetGame() {
   const keepSeed = state.seed;
   const next = freshState(keepSeed);
   for (const k of Object.keys(next)) state[k] = next[k];
-  state.mira.x = 1215;
+  state.mira.x = 860;
+}
+
+/* A small stylized face for the speaker, drawn in the portrait chip. */
+function drawPortrait(ctx, speaker, x, y) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, 48, 48);
+  ctx.clip();
+  if (speaker === 'Tomas') {
+    ctx.fillStyle = '#5a4632';
+    ctx.fillRect(x, y, 48, 48);
+    /* White beard. */
+    ctx.fillStyle = '#e8e8e8';
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y + 24);
+    ctx.quadraticCurveTo(x + 10, y + 46, x + 24, y + 46);
+    ctx.quadraticCurveTo(x + 38, y + 46, x + 38, y + 24);
+    ctx.quadraticCurveTo(x + 32, y + 32, x + 24, y + 32);
+    ctx.quadraticCurveTo(x + 16, y + 32, x + 10, y + 24);
+    ctx.closePath();
+    ctx.fill();
+    /* Face and flat cap. */
+    ctx.fillStyle = '#e8c39a';
+    ctx.beginPath();
+    ctx.arc(x + 24, y + 20, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2e2412';
+    ctx.beginPath();
+    ctx.ellipse(x + 24, y + 11, 14, 5, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x + 10, y + 9, 28, 3);
+    ctx.fillStyle = '#2a2018';
+    ctx.beginPath();
+    ctx.arc(x + 19, y + 20, 1.5, 0, Math.PI * 2);
+    ctx.arc(x + 29, y + 20, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#e8b81e';
+    ctx.fillRect(x, y, 48, 48);
+    /* Hood around the face. */
+    ctx.fillStyle = '#d9a41a';
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y + 14);
+    ctx.quadraticCurveTo(x + 8, y + 2, x + 24, y + 2);
+    ctx.quadraticCurveTo(x + 40, y + 2, x + 40, y + 14);
+    ctx.quadraticCurveTo(x + 36, y + 8, x + 24, y + 8);
+    ctx.quadraticCurveTo(x + 12, y + 8, x + 8, y + 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f2c98a';
+    ctx.beginPath();
+    ctx.arc(x + 24, y + 24, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2a2018';
+    ctx.beginPath();
+    ctx.arc(x + 20, y + 23, 1.5, 0, Math.PI * 2);
+    ctx.arc(x + 28, y + 23, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(200,162,74,0.7)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, 48, 48);
 }
 
 function drawDialogBar(ctx, s) {
@@ -58,23 +122,17 @@ function drawDialogBar(ctx, s) {
   ctx.fillStyle = '#3a2c14';
   ctx.fillRect(0, 560, 1280, 3);
   /* Speaker portrait chip. */
-  ctx.fillStyle = s.dialog.speaker === 'Tomas' ? '#5a4632' : '#e8b81e';
-  ctx.fillRect(24, 576, 48, 48);
-  ctx.fillStyle = s.dialog.speaker === 'Tomas' ? '#e8e8e8' : '#2a2018';
-  ctx.font = 'bold 22px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(s.dialog.speaker === 'Tomas' ? 'T' : 'M', 48, 608);
-  ctx.textAlign = 'left';
+  drawPortrait(ctx, s.dialog.speaker, 24, 576);
   ctx.fillStyle = '#e8c96a';
   ctx.font = 'bold 14px Georgia, serif';
   ctx.fillText(s.dialog.speaker.toUpperCase(), 88, 592);
   ctx.fillStyle = '#f2ead2';
   ctx.font = 'italic 20px Georgia, serif';
   ctx.fillText(s.dialog.text, 88, 620);
-  ctx.fillStyle = '#8a7a5a';
-  ctx.font = '12px Georgia, serif';
+  ctx.fillStyle = '#d8c8a8';
+  ctx.font = '14px Georgia, serif';
   ctx.textAlign = 'right';
-  ctx.fillText('klik bar dialog untuk petunjuk', 1264, 592);
+  ctx.fillText('click the dialog bar for a hint', 1264, 592);
   ctx.textAlign = 'left';
 }
 
@@ -82,16 +140,28 @@ function drawWinOverlay(ctx, s) {
   const a = Math.min(1, s.winT / 1.2);
   ctx.fillStyle = 'rgba(8,6,4,' + (0.45 * a) + ')';
   ctx.fillRect(0, 0, 1280, 560);
+  /* Dark translucent panel behind the end title so it pops. */
+  ctx.fillStyle = 'rgba(8,6,4,' + (0.55 * a) + ')';
+  ctx.fillRect(240, 180, 800, 150);
+  ctx.strokeStyle = 'rgba(200,162,74,' + (0.8 * a) + ')';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(240, 180, 800, 150);
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255,230,150,' + a + ')';
   ctx.font = 'bold 64px Georgia, serif';
   ctx.fillText('The light is back.', 640, 250);
   ctx.fillStyle = 'rgba(242,234,210,' + a + ')';
   ctx.font = 'italic 24px Georgia, serif';
-  ctx.fillText('Cahaya mercusuar menyapu laut — kapal-kapal pulang dengan selamat.', 640, 300);
-  ctx.fillStyle = 'rgba(200,162,74,' + a + ')';
+  ctx.fillText('The lighthouse beam sweeps the sea — the ships are coming home safe.', 640, 300);
+  /* Framed Play again button. */
+  ctx.fillStyle = 'rgba(20,14,6,' + (0.92 * a) + ')';
+  ctx.fillRect(520, 512, 240, 52);
+  ctx.strokeStyle = 'rgba(255,215,106,' + a + ')';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(520, 512, 240, 52);
+  ctx.fillStyle = 'rgba(255,233,168,' + a + ')';
   ctx.font = 'bold 20px Georgia, serif';
-  ctx.fillText('Press R — Play again', 640, 540);
+  ctx.fillText('Press R — Play again', 640, 546);
   ctx.textAlign = 'left';
 }
 
